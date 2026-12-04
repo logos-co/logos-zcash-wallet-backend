@@ -6,7 +6,9 @@ keys and caches no password.
 
 ## Roles
 
-Two roles, each a set of module names. Both default to `zcash_wallet_ui`.
+Two roles, each a set of module names. Both default to the wallet app's backend, the core
+module `zcash_wallet_ui_backend`; the app's view, `zcash_wallet_ui`, is refused like any other
+caller.
 
 | Role | Methods |
 |---|---|
@@ -20,7 +22,7 @@ Two roles, each a set of module names. Both default to `zcash_wallet_ui`.
 custodian exists, write that file by hand before loading the module:
 
 ```json
-{"approvers": ["zcash_wallet_ui", "zcash_wallet_cli"], "custodians": ["zcash_wallet_ui", "zcash_wallet_cli"]}
+{"approvers": ["zcash_wallet_ui_backend", "zcash_wallet_cli"], "custodians": ["zcash_wallet_ui_backend", "zcash_wallet_cli"]}
 ```
 
 A refused call answers exactly `{"ok":false,"error":"not authorized"}`.
