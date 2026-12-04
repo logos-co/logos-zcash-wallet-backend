@@ -5,11 +5,12 @@
 
 use serde::Deserialize;
 
-/// The wallet app holds both roles by default. Approval asks for the password on
-/// every signing, so one surface is enough; the roles stay separate sets so an
-/// operator can grant one without the other.
-pub const DEFAULT_CUSTODIAN: &str = "zcash_wallet_ui";
-pub const DEFAULT_APPROVER: &str = "zcash_wallet_ui";
+/// The wallet app holds both roles by default, through its backend, which runs as a
+/// core module under this name; the app's view reaches the wallet only through it.
+/// Approval asks for the password on every signing, so one surface is enough; the
+/// roles stay separate sets so an operator can grant one without the other.
+pub const DEFAULT_CUSTODIAN: &str = "zcash_wallet_ui_backend";
+pub const DEFAULT_APPROVER: &str = "zcash_wallet_ui_backend";
 
 /// Every refusal, byte for byte as documented; `json!` would sort the keys.
 pub const NOT_AUTHORIZED: &str = r#"{"ok":false,"error":"not authorized"}"#;
@@ -190,16 +191,29 @@ mod tests {
     #[test]
     fn defaults_admit_the_app_only() {
         let r = Roles::default();
-        assert!(custodian_admits("open_wallet", &r, &m("zcash_wallet_ui")));
-        assert!(approver_admits("approve_send", &r, &m("zcash_wallet_ui")));
+        assert!(custodian_admits("open_wallet", &r, &m("zcash_wallet_ui_backend")));
+        assert!(approver_admits("approve_send", &r, &m("zcash_wallet_ui_backend")));
         assert!(!custodian_admits("open_wallet", &r, &m("zcash_wallet_cli")));
         assert!(!approver_admits("approve_send", &r, &m("zcash_wallet_cli")));
+    }
+
+    // The app's backend, not its view: the view reaches the wallet only through it.
+    #[test]
+    fn the_app_backend_not_its_view() {
+        let r = Roles::default();
+        assert!(custodian_admits("open_wallet", &r, &m("zcash_wallet_ui_backend")));
+        assert!(approver_admits("approve_send", &r, &m("zcash_wallet_ui_backend")));
+        for who in [m("zcash_wallet_ui"), m("zcash_wallet_ui_backend_x"), m("zcash_wallet_ui_backends")] {
+            assert!(!custodian_admits("open_wallet", &r, &who), "{who:?}");
+            assert!(!approver_admits("approve_send", &r, &who), "{who:?}");
+            assert!(!session_admits("close_wallet", &r, &who), "{who:?}");
+        }
     }
 
     #[test]
     fn configure_needs_the_custodian_and_is_total() {
         let mut r = Roles::default();
-        assert!(custodian_admits("configure", &r, &m("zcash_wallet_ui")));
+        assert!(custodian_admits("configure", &r, &m("zcash_wallet_ui_backend")));
         assert!(!custodian_admits("configure", &r, &m("zcash_wallet_cli")));
         r.configure(r#"{"custodians": "zcash_wallet_cli"}"#).unwrap();
         assert!(r.approvers.is_empty());
@@ -219,7 +233,7 @@ mod tests {
         assert!(!requester_admits(&Caller::HostAnchor));
         assert!(!requester_admits(&Caller::Unknown));
         assert!(requester_admits(&m("some_dapp")));
-        assert!(!custodian_admits("not_a_method", &r, &m("zcash_wallet_ui")));
+        assert!(!custodian_admits("not_a_method", &r, &m("zcash_wallet_ui_backend")));
     }
 
     #[test]
