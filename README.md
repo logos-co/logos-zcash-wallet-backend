@@ -25,6 +25,10 @@ custodian exists, write that file by hand before loading the module:
 {"approvers": ["zcash_wallet_ui_backend", "zcash_wallet_cli"], "custodians": ["zcash_wallet_ui_backend", "zcash_wallet_cli"]}
 ```
 
+Upgrading: a `roles.json` saved when the app's view held the roles names `zcash_wallet_ui`. It
+is read as `zcash_wallet_ui_backend` in its place, so the app keeps its roles; the file changes
+on the next `configure`.
+
 A refused call answers exactly `{"ok":false,"error":"not authorized"}`.
 
 ## Sends
