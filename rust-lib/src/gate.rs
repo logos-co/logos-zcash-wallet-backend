@@ -12,6 +12,10 @@ use serde::Deserialize;
 pub const DEFAULT_CUSTODIAN: &str = "zcash_wallet_ui_backend";
 pub const DEFAULT_APPROVER: &str = "zcash_wallet_ui_backend";
 
+/// The app's view, which held both roles before its backend became a core module. A roles.json
+/// saved then still names it; nothing renames it, the load says which file to edit.
+pub const FORMER_APP: &str = "zcash_wallet_ui";
+
 /// Every refusal, byte for byte as documented; `json!` would sort the keys.
 pub const NOT_AUTHORIZED: &str = r#"{"ok":false,"error":"not authorized"}"#;
 
@@ -115,6 +119,18 @@ impl Roles {
                 r
             }
         }
+    }
+
+    /// What to log when the roles loaded from `path` still name the app's view, which every
+    /// method now refuses; None otherwise.
+    pub fn former_app_warning(&self, path: &str) -> Option<String> {
+        if !self.approvers.iter().chain(&self.custodians).any(|n| n == FORMER_APP) {
+            return None;
+        }
+        Some(format!(
+            "{path} names {FORMER_APP}, the app's view, which no method admits any more. \
+             Edit the file to name {DEFAULT_CUSTODIAN} instead, then reload the module."
+        ))
     }
 
     pub fn to_json(&self) -> serde_json::Value {
@@ -264,5 +280,24 @@ mod tests {
         assert_eq!(r.approvers, vec!["a".to_string()]);
         let broken = Roles::from_file(Some("{"));
         assert!(broken.approvers.is_empty() && broken.custodians.is_empty());
+    }
+
+    // A roles.json saved before the backend became a core module names the view. It is loaded as
+    // written, and the load names the file to edit.
+    #[test]
+    fn a_saved_file_naming_the_view_is_reported_not_rewritten() {
+        let old = Roles::from_file(Some(
+            r#"{"approvers": ["zcash_wallet_ui", "zcash_wallet_cli"], "custodians": ["zcash_wallet_ui"]}"#,
+        ));
+        assert_eq!(old.custodians, vec!["zcash_wallet_ui".to_string()]);
+        assert!(!custodian_admits("open_wallet", &old, &m("zcash_wallet_ui_backend")));
+        let w = old.former_app_warning("/data/roles.json").expect("a warning");
+        assert!(w.contains("/data/roles.json") && w.contains("zcash_wallet_ui_backend"), "{w}");
+
+        assert_eq!(Roles::default().former_app_warning("/data/roles.json"), None);
+        let new = Roles::from_file(Some(
+            r#"{"approvers": ["zcash_wallet_ui_backend", "zcash_wallet_cli"], "custodians": ["zcash_wallet_ui_backend"]}"#,
+        ));
+        assert_eq!(new.former_app_warning("/data/roles.json"), None);
     }
 }
