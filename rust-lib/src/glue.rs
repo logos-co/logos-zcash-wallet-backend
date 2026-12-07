@@ -902,8 +902,12 @@ impl ZcashWalletBackendModule for ZcashWalletBackendModuleImpl {
 
     fn on_context_ready(&self, ctx: &RustModuleContext) {
         let dir = PathBuf::from(&ctx.instance_persistence_path);
-        let roles = std::fs::read_to_string(dir.join("roles.json")).ok();
-        *self.roles.lock().unwrap() = Roles::from_file(roles.as_deref());
+        let roles_path = dir.join("roles.json");
+        let (roles, renamed) = Roles::load(std::fs::read_to_string(&roles_path).ok().as_deref());
+        if renamed {
+            eprintln!("zcash_wallet_backend: {}", Roles::former_app_note(&roles_path.display().to_string()));
+        }
+        *self.roles.lock().unwrap() = roles;
         {
             let mut g = self.inner.lock().unwrap();
             // A local test chain, for test harnesses only; the core and node module read the same file.

@@ -12,6 +12,10 @@ use serde::Deserialize;
 pub const DEFAULT_CUSTODIAN: &str = "zcash_wallet_ui_backend";
 pub const DEFAULT_APPROVER: &str = "zcash_wallet_ui_backend";
 
+/// The app's view, which held both roles before its backend became a core module. A roles.json
+/// saved then still names it, and is read as naming the backend.
+pub const FORMER_APP: &str = "zcash_wallet_ui";
+
 /// Every refusal, byte for byte as documented; `json!` would sort the keys.
 pub const NOT_AUTHORIZED: &str = r#"{"ok":false,"error":"not authorized"}"#;
 
@@ -105,16 +109,43 @@ impl Roles {
 
     /// Roles at load: absent file means defaults; an unreadable one means nobody.
     pub fn from_file(contents: Option<&str>) -> Self {
-        match contents {
-            None => Self::default(),
-            Some(text) => {
-                let mut r = Self { approvers: vec![], custodians: vec![] };
-                if r.configure(text).is_err() {
-                    return Self { approvers: vec![], custodians: vec![] };
-                }
-                r
-            }
+        Self::load(contents).0
+    }
+
+    /// from_file, and whether the file named the app's view. The view is read as its backend:
+    /// the view calls nothing here any more, and configure needs the custodian, so a device
+    /// upgraded with such a file would otherwise be locked out.
+    pub fn load(contents: Option<&str>) -> (Self, bool) {
+        let Some(text) = contents else { return (Self::default(), false) };
+        let mut r = Self { approvers: vec![], custodians: vec![] };
+        if r.configure(text).is_err() {
+            return (Self { approvers: vec![], custodians: vec![] }, false);
         }
+        let mut renamed = false;
+        for holders in [&mut r.approvers, &mut r.custodians] {
+            let mut out: Vec<String> = Vec::with_capacity(holders.len());
+            for n in holders.drain(..) {
+                let n = if n == FORMER_APP {
+                    renamed = true;
+                    DEFAULT_CUSTODIAN.to_string()
+                } else {
+                    n
+                };
+                if !out.contains(&n) {
+                    out.push(n);
+                }
+            }
+            *holders = out;
+        }
+        (r, renamed)
+    }
+
+    /// What to log when the file at `path` named the app's view.
+    pub fn former_app_note(path: &str) -> String {
+        format!(
+            "{path} names {FORMER_APP}, the app's view; it is read as {DEFAULT_CUSTODIAN}. \
+             Edit the file to name {DEFAULT_CUSTODIAN} to make this permanent."
+        )
     }
 
     pub fn to_json(&self) -> serde_json::Value {
@@ -264,5 +295,30 @@ mod tests {
         assert_eq!(r.approvers, vec!["a".to_string()]);
         let broken = Roles::from_file(Some("{"));
         assert!(broken.approvers.is_empty() && broken.custodians.is_empty());
+    }
+
+    // A roles.json saved before the backend became a core module names the view, which can call
+    // nothing here any more: on load it names the backend, so an upgraded device isn't locked out,
+    // and the load says so.
+    #[test]
+    fn a_saved_file_naming_the_view_names_its_backend() {
+        let (r, renamed) = Roles::load(Some(
+            r#"{"approvers": ["zcash_wallet_ui", "zcash_wallet_cli"], "custodians": ["zcash_wallet_ui", "zcash_wallet_cli"]}"#,
+        ));
+        assert!(renamed);
+        assert_eq!(r.approvers, vec!["zcash_wallet_ui_backend".to_string(), "zcash_wallet_cli".to_string()]);
+        assert_eq!(r.custodians, vec!["zcash_wallet_ui_backend".to_string(), "zcash_wallet_cli".to_string()]);
+        assert!(custodian_admits("configure", &r, &m("zcash_wallet_ui_backend")));
+        assert!(!custodian_admits("open_wallet", &r, &m("zcash_wallet_ui")));
+        let (both, _) = Roles::load(Some(r#"{"custodians": ["zcash_wallet_ui", "zcash_wallet_ui_backend"]}"#));
+        assert_eq!(both.custodians, vec!["zcash_wallet_ui_backend".to_string()]);
+        assert!(both.approvers.is_empty());
+
+        // Nothing to say for the defaults, a file naming the backend, or an unreadable one.
+        assert!(!Roles::load(None).1);
+        assert!(!Roles::load(Some(r#"{"approvers": ["zcash_wallet_ui_backend"], "custodians": ["zcash_wallet_cli"]}"#)).1);
+        assert!(!Roles::load(Some("{")).1);
+        let note = Roles::former_app_note("/data/roles.json");
+        assert!(note.contains("/data/roles.json") && note.contains("zcash_wallet_ui_backend"), "{note}");
     }
 }
