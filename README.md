@@ -25,9 +25,10 @@ custodian exists, write that file by hand before loading the module:
 {"approvers": ["zcash_wallet_ui_backend", "zcash_wallet_cli"], "custodians": ["zcash_wallet_ui_backend", "zcash_wallet_cli"]}
 ```
 
-Upgrading: a `roles.json` written when the app's view held the roles names `zcash_wallet_ui`,
-which is now refused. The module loads it as written and logs the file's path: edit it to name
-`zcash_wallet_ui_backend` instead, then reload the module.
+Upgrading: a `roles.json` written when the app's view held the roles names `zcash_wallet_ui`.
+It is read as `zcash_wallet_ui_backend` in its place, so the app keeps its roles, and the module
+logs the file's path. Edit the file to name `zcash_wallet_ui_backend` to make this permanent; the
+next `configure` also rewrites it.
 
 A refused call answers exactly `{"ok":false,"error":"not authorized"}`.
 
