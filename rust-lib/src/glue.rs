@@ -69,8 +69,12 @@ pub trait ZcashWalletBackendModule: Send + Sync + 'static {
     /// CUSTODIAN. The app shows the servers (renewed within 3 minutes) or no longer. With no
     /// wallet open, the active network's servers are checked only while it does.
     fn watch_servers(&self, on: bool) -> String;
-    /// CUSTODIAN. Reads from the local node (zebrad_module) over IPC; sends as set_local_sends says.
+    /// CUSTODIAN. Reads from the local node (zebrad_module or zakurad_module) over IPC; sends as set_local_sends says.
     fn set_local_node(&self, enabled: bool) -> String;
+    /// CUSTODIAN. Selects which local-node module handles local reads (`zebrad_module`, `zakurad_module`, or `""` for auto).
+    fn set_local_node_module(&self, module: String) -> String;
+    /// CUSTODIAN. Lets reads of history a pruned local node dropped go to the public servers (over Tor); off by default.
+    fn set_pruned_fallback(&self, on: bool) -> String;
     /// CUSTODIAN. Where the active network's chain comes from: `public`, `local` or `own`.
     fn set_chain_source(&self, source: String) -> String;
     /// CUSTODIAN. `{ url, tor, label? }`: the user's own server, which then takes every read, and
@@ -710,6 +714,20 @@ impl ZcashWalletBackendModule for ZcashWalletBackendModuleImpl {
             return refused();
         }
         self.core_read(modules().zcash_node_module.set_local_node(&self.active(), enabled))
+    }
+
+    fn set_local_node_module(&self, module: String) -> String {
+        if !self.custodian("set_local_node_module") {
+            return refused();
+        }
+        self.core_read(modules().zcash_node_module.set_local_node_module(&self.active(), &module))
+    }
+
+    fn set_pruned_fallback(&self, on: bool) -> String {
+        if !self.custodian("set_pruned_fallback") {
+            return refused();
+        }
+        self.core_read(modules().zcash_node_module.set_pruned_fallback(&self.active(), on))
     }
 
     fn local_node(&self) -> String {
