@@ -129,12 +129,17 @@ pub fn unwrap_core(v: &Value) -> Result<Value, String> {
     }
 }
 
-/// The local node's route, reached over Logos IPC.
+/// The local nodes' routes, reached over Logos IPC.
 pub const LOCAL_NODE_URL: &str = "logos://zebrad_module";
+pub const ZAKURA_NODE_URL: &str = "logos://zakurad_module";
+
+pub fn is_local_node_url(url: &str) -> bool {
+    matches!(url, LOCAL_NODE_URL | ZAKURA_NODE_URL)
+}
 
 /// The node module's route table in the shape the core's jobs take: its proxy, sync servers
-/// and broadcast servers as they are, regtest's `direct` and the local node included. Only
-/// a route to a server needs the proxy.
+/// and broadcast servers as they are, regtest's `direct`, active local node, and hybrid pruned
+/// fallback lists included. Only a route to a non-local server needs the proxy.
 pub fn core_routes(table: &Value) -> Result<Value, String> {
     let t = unwrap_core(table)?;
     let urls = |class: &str| -> Vec<String> {
@@ -149,13 +154,38 @@ pub fn core_routes(table: &Value) -> Result<Value, String> {
     }
     // An absent class means the sync servers; a present, empty one means nowhere.
     let broadcast = t.get("broadcast").map(|_| urls("broadcast"));
+    let fallback_sync = urls("fallbackSync");
+    let fallback_details = urls("fallbackDetails");
+    let fallback_taddr = urls("fallbackTaddr");
     let proxy = t.get("proxy").and_then(Value::as_str).unwrap_or("");
-    if proxy.is_empty() && servers.iter().chain(broadcast.iter().flatten()).any(|u| u != LOCAL_NODE_URL) {
+    let any_remote = servers
+        .iter()
+        .chain(broadcast.iter().flatten())
+        .chain(&fallback_sync)
+        .chain(&fallback_details)
+        .chain(&fallback_taddr)
+        .any(|u| !is_local_node_url(u));
+    if proxy.is_empty() && any_remote {
         return Err("no proxy is set".into());
     }
     let mut out = json!({"proxy": proxy, "servers": servers});
     if let Some(b) = broadcast {
         out["broadcast"] = json!(b);
+    }
+    if t.get("localPruned").and_then(Value::as_bool) == Some(true) {
+        out["localPruned"] = json!(true);
+        if let Some(h) = t.get("lowestRetainedHeight").and_then(Value::as_u64) {
+            out["lowestRetainedHeight"] = json!(h);
+        }
+        if !fallback_sync.is_empty() {
+            out["fallbackSync"] = json!(fallback_sync);
+        }
+        if !fallback_details.is_empty() {
+            out["fallbackDetails"] = json!(fallback_details);
+        }
+        if !fallback_taddr.is_empty() {
+            out["fallbackTaddr"] = json!(fallback_taddr);
+        }
     }
     // Servers the user set to skip Tor: the core reaches them without the proxy.
     if let Some(d) = t.get("direct").and_then(Value::as_array).filter(|d| !d.is_empty()) {
@@ -284,6 +314,37 @@ mod tests {
         let s = j.status(&id).to_string();
         assert!(!s.contains("secret-receipt") && !s.contains("\"j1\""));
         assert_eq!(j.pending().len(), 1);
+    }
+
+    #[test]
+    fn zakura_local_and_hybrid_pruned_fallbacks_pass_through() {
+        let local = json!({"url": ZAKURA_NODE_URL, "operator": "local"});
+        let rocks = json!({"url": "https://zec.rocks:443", "operator": "zec.rocks"});
+        let t = json!({
+            "ok": true,
+            "proxy": "tor",
+            "sync": [local],
+            "broadcast": [rocks],
+            "localPruned": true,
+            "lowestRetainedHeight": 440_000,
+            "fallbackSync": [rocks],
+            "fallbackDetails": [rocks],
+            "fallbackTaddr": [rocks],
+        });
+        let got = core_routes(&t).unwrap();
+        assert_eq!(got["servers"], json!([ZAKURA_NODE_URL]));
+        assert_eq!(got["localPruned"], true);
+        assert_eq!(got["lowestRetainedHeight"], 440_000);
+        assert_eq!(got["fallbackSync"], json!(["https://zec.rocks:443"]));
+        assert_eq!(got["fallbackDetails"], json!(["https://zec.rocks:443"]));
+        assert_eq!(got["fallbackTaddr"], json!(["https://zec.rocks:443"]));
+
+        // Local-only Zakura with no proxy and no fallback works; remote fallback without proxy is refused.
+        let standalone = json!({"ok": true, "proxy": "", "sync": [local], "broadcast": [local], "localPruned": true});
+        assert!(core_routes(&standalone).is_ok());
+        let no_proxy_fb = json!({"ok": true, "proxy": "", "sync": [local], "broadcast": [local],
+                                 "localPruned": true, "fallbackSync": [rocks]});
+        assert_eq!(core_routes(&no_proxy_fb).unwrap_err(), "no proxy is set");
     }
 }
 

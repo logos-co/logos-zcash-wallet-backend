@@ -6144,6 +6144,66 @@
         "type": "github"
       }
     },
+    "logos-zakura-nix": {
+      "inputs": {
+        "logos-nix": [
+          "zcash_node_module",
+          "zakurad_module",
+          "logos-module-builder",
+          "logos-nix"
+        ],
+        "nixpkgs": [
+          "zcash_node_module",
+          "zakurad_module",
+          "logos-module-builder",
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_4"
+      },
+      "locked": {
+        "lastModified": 1797454339,
+        "narHash": "sha256-YOitEZFXuDnAWCmVuAwG2SH/IkrNIBsdmMQ4WqtQIGg=",
+        "owner": "logos-co",
+        "repo": "logos-zakura-nix",
+        "rev": "c01c80b7b14dbef543def209e4755246a58324de",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logos-co",
+        "repo": "logos-zakura-nix",
+        "type": "github"
+      }
+    },
+    "logos-zakura-nix_2": {
+      "inputs": {
+        "logos-nix": [
+          "zcash_wallet_core_module",
+          "zakurad_module",
+          "logos-module-builder",
+          "logos-nix"
+        ],
+        "nixpkgs": [
+          "zcash_wallet_core_module",
+          "zakurad_module",
+          "logos-module-builder",
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_6"
+      },
+      "locked": {
+        "lastModified": 1797454339,
+        "narHash": "sha256-YOitEZFXuDnAWCmVuAwG2SH/IkrNIBsdmMQ4WqtQIGg=",
+        "owner": "logos-co",
+        "repo": "logos-zakura-nix",
+        "rev": "c01c80b7b14dbef543def209e4755246a58324de",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logos-co",
+        "repo": "logos-zakura-nix",
+        "type": "github"
+      }
+    },
     "logos-zebra-nix": {
       "inputs": {
         "logos-nix": [
@@ -6158,7 +6218,7 @@
           "logos-module-builder",
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_4"
+        "rust-overlay": "rust-overlay_5"
       },
       "locked": {
         "lastModified": 1797436555,
@@ -6188,7 +6248,7 @@
           "logos-module-builder",
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_5"
+        "rust-overlay": "rust-overlay_7"
       },
       "locked": {
         "lastModified": 1797436555,
@@ -9740,6 +9800,29 @@
       "inputs": {
         "nixpkgs": [
           "zcash_node_module",
+          "zakurad_module",
+          "logos-zakura-nix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1787713867,
+        "narHash": "sha256-ZRYTEvDb8QZLCHRoMyIZle9V3Bvw905m0teeo1RvI7M=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "494680f9ffa2b4bf9f2df0f442c7096e44adfa00",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_5": {
+      "inputs": {
+        "nixpkgs": [
+          "zcash_node_module",
           "zebrad_module",
           "logos-zebra-nix",
           "nixpkgs"
@@ -9759,7 +9842,30 @@
         "type": "github"
       }
     },
-    "rust-overlay_5": {
+    "rust-overlay_6": {
+      "inputs": {
+        "nixpkgs": [
+          "zcash_wallet_core_module",
+          "zakurad_module",
+          "logos-zakura-nix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1787713867,
+        "narHash": "sha256-ZRYTEvDb8QZLCHRoMyIZle9V3Bvw905m0teeo1RvI7M=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "494680f9ffa2b4bf9f2df0f442c7096e44adfa00",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_7": {
       "inputs": {
         "nixpkgs": [
           "zcash_wallet_core_module",
@@ -9824,20 +9930,65 @@
         "type": "github"
       }
     },
+    "zakurad_module": {
+      "inputs": {
+        "logos-module-builder": [
+          "zcash_node_module",
+          "logos-module-builder"
+        ],
+        "logos-zakura-nix": "logos-zakura-nix"
+      },
+      "locked": {
+        "lastModified": 1797459629,
+        "narHash": "sha256-lZ4qI+9EjwM16gT9BxcXINo8eVEghvcYe8OkUtJDni0=",
+        "owner": "logos-co",
+        "repo": "logos-zakurad-module",
+        "rev": "f7ca14c90ede6750d4d4a09e3586ffbdf455b6c9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logos-co",
+        "repo": "logos-zakurad-module",
+        "type": "github"
+      }
+    },
+    "zakurad_module_2": {
+      "inputs": {
+        "logos-module-builder": [
+          "zcash_wallet_core_module",
+          "logos-module-builder"
+        ],
+        "logos-zakura-nix": "logos-zakura-nix_2"
+      },
+      "locked": {
+        "lastModified": 1797459629,
+        "narHash": "sha256-lZ4qI+9EjwM16gT9BxcXINo8eVEghvcYe8OkUtJDni0=",
+        "owner": "logos-co",
+        "repo": "logos-zakurad-module",
+        "rev": "f7ca14c90ede6750d4d4a09e3586ffbdf455b6c9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logos-co",
+        "repo": "logos-zakurad-module",
+        "type": "github"
+      }
+    },
     "zcash_node_module": {
       "inputs": {
         "logos-module-builder": [
           "logos-module-builder"
         ],
         "tor_module": "tor_module",
+        "zakurad_module": "zakurad_module",
         "zebrad_module": "zebrad_module"
       },
       "locked": {
-        "lastModified": 1797440724,
-        "narHash": "sha256-9TfGkvr/Kb87GM8F3ke9gPpZhO8KTuQZFZcyQwCgyEQ=",
+        "lastModified": 1797461727,
+        "narHash": "sha256-030umhgByKmIymwPLj0GcGcimg7PXpwHkeIf7pEQupw=",
         "owner": "logos-co",
         "repo": "logos-zcash-node-module",
-        "rev": "5ef1e506eabbd0085cbcab18106d931ef378e7d4",
+        "rev": "21128c073e6d59985b90d0df033e78fdef7efe4d",
         "type": "github"
       },
       "original": {
@@ -9852,14 +10003,15 @@
           "logos-module-builder"
         ],
         "tor_module": "tor_module_2",
+        "zakurad_module": "zakurad_module_2",
         "zebrad_module": "zebrad_module_2"
       },
       "locked": {
-        "lastModified": 1797440716,
-        "narHash": "sha256-SeMy8rrQbWTRobppa3dewwFb8KsEchaBZdJvqyusHj0=",
+        "lastModified": 1797461678,
+        "narHash": "sha256-v3ZhPuLCC1J3oNAS94nSpEFceefMh0BqV4BBQc9v+o0=",
         "owner": "logos-co",
         "repo": "logos-zcash-wallet-core-module",
-        "rev": "df4f34baf90fd901579d47cc930a504de8fb47d5",
+        "rev": "bd6e0ff4d1d8aa77de15ac6d2af5bd48d9de74e1",
         "type": "github"
       },
       "original": {
