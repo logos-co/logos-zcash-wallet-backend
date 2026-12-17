@@ -9984,11 +9984,11 @@
         "zebrad_module": "zebrad_module"
       },
       "locked": {
-        "lastModified": 1797461727,
-        "narHash": "sha256-030umhgByKmIymwPLj0GcGcimg7PXpwHkeIf7pEQupw=",
+        "lastModified": 1797512022,
+        "narHash": "sha256-aL52UQ5yVxdM1oa7ft+/qg5lk9VCtiApynEEapPaCqw=",
         "owner": "logos-co",
         "repo": "logos-zcash-node-module",
-        "rev": "21128c073e6d59985b90d0df033e78fdef7efe4d",
+        "rev": "e6156bdde08eba35e34dd470efc827efd39d1f98",
         "type": "github"
       },
       "original": {
@@ -10007,11 +10007,11 @@
         "zebrad_module": "zebrad_module_2"
       },
       "locked": {
-        "lastModified": 1797461678,
-        "narHash": "sha256-v3ZhPuLCC1J3oNAS94nSpEFceefMh0BqV4BBQc9v+o0=",
+        "lastModified": 1797509988,
+        "narHash": "sha256-20Y7qab4ZHTYRhY1SBoqDP3KoG/jmCXwtGnvDmTIYE4=",
         "owner": "logos-co",
         "repo": "logos-zcash-wallet-core-module",
-        "rev": "bd6e0ff4d1d8aa77de15ac6d2af5bd48d9de74e1",
+        "rev": "190c9e9c2c67de2794f498158f602060f49f8729",
         "type": "github"
       },
       "original": {
